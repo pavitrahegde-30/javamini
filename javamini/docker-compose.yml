@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: attendly-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-attendly}
+      POSTGRES_USER: ${POSTGRES_USER:-attendly}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-attendly_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - attendly_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-attendly} -d ${POSTGRES_DB:-attendly}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: attendly-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: ${SERVER_PORT:-8080}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-attendly}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-attendly}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-attendly_dev_password}
+      ATTENDLY_JWT_SECRET: ${ATTENDLY_JWT_SECRET:-change_me_to_a_long_random_256_bit_secret_key_for_dev_only}
+      ATTENDLY_ACCESS_TOKEN_MINUTES: ${ATTENDLY_ACCESS_TOKEN_MINUTES:-15}
+      ATTENDLY_REFRESH_TOKEN_DAYS: ${ATTENDLY_REFRESH_TOKEN_DAYS:-7}
+      ATTENDLY_COOKIE_SECURE: ${ATTENDLY_COOKIE_SECURE:-false}
+      ATTENDLY_COOKIE_SAME_SITE: ${ATTENDLY_COOKIE_SAME_SITE:-Lax}
+      ATTENDLY_CORS_ALLOWED_ORIGINS: ${ATTENDLY_CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:3000}
+      ATTENDLY_DEFAULT_LATE_AFTER_MINUTES: ${ATTENDLY_DEFAULT_LATE_AFTER_MINUTES:-10}
+      ATTENDLY_DEFAULT_QR_ROTATION_SECONDS: ${ATTENDLY_DEFAULT_QR_ROTATION_SECONDS:-30}
+      ATTENDLY_QR_GRACE_WINDOW_SECONDS: ${ATTENDLY_QR_GRACE_WINDOW_SECONDS:-10}
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: attendly-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  attendly_pg_data:
