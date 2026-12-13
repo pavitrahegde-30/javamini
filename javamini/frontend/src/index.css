@@ -19,7 +19,7 @@
     content: "";
     position: fixed;
     inset: 0;
-    background-image: url('/pesitm-logo.png');
+    background-image: url('/pesitm-logo.jpeg');
     /* Make sure this matches your exact filename in public/ */
     background-repeat: repeat;
     background-position: center center;
