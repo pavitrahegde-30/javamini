@@ -21,13 +21,13 @@
     inset: 0;
     background-image: url('/pesitm-logo.jpeg');
     /* Make sure this matches your exact filename in public/ */
-    background-repeat: repeat;
+    background-repeat: no-repeat;
     background-position: center center;
-    background-size: 180px auto;
-    opacity: 0.10;
+    background-size: 450px auto;
+    opacity: 0.08;
     mix-blend-mode: multiply;
     pointer-events: none;
-    z-index: 0;
+    z-index: 50;
   }
 
   .sr-only-focusable:focus {
