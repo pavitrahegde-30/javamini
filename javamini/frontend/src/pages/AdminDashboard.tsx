@@ -20,6 +20,7 @@ import { LoadingSkeleton } from '../components/LoadingSkeleton';
 import { ActiveBadge, AttendanceStatusBadge } from '../components/StatusBadge';
 import { ToastBanner, type ToastMessage } from '../components/ToastBanner';
 import { useAuth } from '../context/AuthContext';
+import { ShieldCheck, GraduationCap } from 'lucide-react';
 import type {
   AttendanceRecord,
   AttendanceStatus,
@@ -31,7 +32,34 @@ import type {
 } from '../types/api';
 
 type AdminTab = 'users' | 'courses' | 'enrollments' | 'attendance' | 'audit';
+const RoleBadge: React.FC<{ role: string }> = ({ role }) => {
+  const normalized = role?.toUpperCase();
 
+  if (normalized === 'ADMIN') {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 border border-blue-200">
+        <ShieldCheck className="w-3.5 h-3.5" />
+        ADMIN
+      </span>
+    );
+  }
+
+  if (normalized === 'INSTRUCTOR') {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-700 border border-purple-200">
+        <BookOpen className="w-3.5 h-3.5" />
+        INSTRUCTOR
+      </span>
+    );
+  }
+
+  return (
+    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-700 border border-teal-200">
+      <GraduationCap className="w-3.5 h-3.5" />
+      STUDENT
+    </span>
+  );
+};
 export const AdminDashboard: React.FC = () => {
   const { user: currentUser } = useAuth();
   const [activeTab, setActiveTab] = useState<AdminTab>('users');
@@ -542,11 +570,10 @@ export const AdminDashboard: React.FC = () => {
               type="button"
               onClick={() => setActiveTab(tab.id)}
               aria-current={active ? 'page' : undefined}
-              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition ${
-                active
-                  ? 'bg-brand-600 text-white shadow-sm'
-                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
-              }`}
+              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition ${active
+                ? 'bg-brand-600 text-white shadow-sm'
+                : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+                }`}
             >
               {tab.icon}
               <span>{tab.label}</span>
@@ -737,7 +764,9 @@ export const AdminDashboard: React.FC = () => {
                           <div className="text-xs text-slate-500">{u.email}</div>
                         </td>
                         <td className="px-4 py-3 text-slate-600">{u.studentOrStaffId ?? '—'}</td>
-                        <td className="px-4 py-3 font-medium text-slate-700">{u.role}</td>
+                        <td className="px-4 py-3">
+                          <RoleBadge role={u.role} />
+                        </td>
                         <td className="px-4 py-3">
                           <ActiveBadge active={u.active} />
                         </td>
